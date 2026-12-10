@@ -80,6 +80,11 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         }
 
         if let featured = calendar.featured {
+            if let meeting = featured.meetingURL {
+                let join = item(CalendarAgenda.openMeetingTitle(for: meeting), action: #selector(openMeeting), symbol: "video.fill")
+                join.representedObject = meeting
+                menu.addItem(join)
+            }
             let open = item("Open in Calendar", action: #selector(openFeatured), symbol: "calendar")
             open.representedObject = featured
             menu.addItem(open)
@@ -145,6 +150,11 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     @objc private func openFeatured(_ sender: NSMenuItem) {
         guard let event = sender.representedObject as? CalendarEvent, let url = CalendarAgenda.calendarURL(for: event) else { return }
+        NSWorkspace.shared.open(url)
+    }
+
+    @objc private func openMeeting(_ sender: NSMenuItem) {
+        guard let url = sender.representedObject as? URL else { return }
         NSWorkspace.shared.open(url)
     }
 

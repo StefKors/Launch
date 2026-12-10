@@ -116,7 +116,7 @@ extension CalendarEvent {
             isAllDay: event.isAllDay,
             calendarItemIdentifier: event.calendarItemIdentifier,
             calendarColor: EventColor(event.calendar?.cgColor),
-            meetingURL: CalendarAgenda.meetingURL(url: event.url, texts: [event.location ?? "", event.notes ?? ""])
+            meetingURL: CalendarAgenda.meetingURL(url: event.url, texts: [event.location ?? "", event.structuredLocation?.title ?? "", event.notes ?? ""])
         )
     }
 }

@@ -156,3 +156,11 @@ struct CalendarAgendaTests {
         #expect(CalendarAgenda.openTarget(for: standup) == CalendarAgenda.calendarURL(for: standup))
     }
 }
+
+struct MeetingTitleTests {
+    @Test func namesTheService() {
+        #expect(CalendarAgenda.openMeetingTitle(for: URL(string: "https://meet.google.com/abc-defg-hij")!) == "Open Google Meet")
+        #expect(CalendarAgenda.openMeetingTitle(for: URL(string: "https://acme.zoom.us/j/1")!) == "Open Zoom")
+        #expect(CalendarAgenda.openMeetingTitle(for: URL(string: "https://example.com/call")!) == "Open Meeting Link")
+    }
+}

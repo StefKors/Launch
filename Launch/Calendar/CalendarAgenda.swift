@@ -94,11 +94,6 @@ nonisolated enum CalendarAgenda {
         return url.flatMap { isWebLink($0) ? $0 : nil }
     }
 
-    private static let meetingHosts = [
-        "zoom.us", "meet.google.com", "teams.microsoft.com", "teams.live.com",
-        "webex.com", "gotomeeting.com", "whereby.com", "facetime.apple.com", "chime.aws",
-    ]
-
     private static func links(in text: String) -> [URL] {
         guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else { return [] }
         return detector.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap(\.url)
@@ -109,8 +104,30 @@ nonisolated enum CalendarAgenda {
     }
 
     private static func isMeetingService(_ url: URL) -> Bool {
-        guard let host = url.host?.lowercased() else { return false }
-        return meetingHosts.contains { host == $0 || host.hasSuffix("." + $0) }
+        meetingService(for: url) != nil
+    }
+
+    private static let meetingServices: [(name: String, hosts: [String])] = [
+        ("Google Meet", ["meet.google.com"]),
+        ("Zoom", ["zoom.us", "zoomgov.com"]),
+        ("Microsoft Teams", ["teams.microsoft.com", "teams.live.com"]),
+        ("Webex", ["webex.com"]),
+        ("GoToMeeting", ["gotomeeting.com"]),
+        ("Whereby", ["whereby.com"]),
+        ("FaceTime", ["facetime.apple.com"]),
+        ("Chime", ["chime.aws"]),
+    ]
+
+    private static func meetingService(for url: URL) -> String? {
+        guard let host = url.host?.lowercased() else { return nil }
+        return meetingServices.first { service in
+            service.hosts.contains { host == $0 || host.hasSuffix("." + $0) }
+        }?.name
+    }
+
+    /// “Open Google Meet” for a link to a known service, else “Open Meeting Link”.
+    static func openMeetingTitle(for url: URL) -> String {
+        meetingService(for: url).map { "Open \($0)" } ?? "Open Meeting Link"
     }
 
     private static func utcStamp(_ date: Date) -> String {
