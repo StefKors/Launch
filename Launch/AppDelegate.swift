@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 
 /// Owns the long-lived pieces: providers, the panel and the global hotkey.
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -63,6 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             showWelcome: { [weak self] in self?.onboardingWindow.show() },
             showSettings: { [weak self] in self?.settingsWindow.show() }
         )
+        enableLaunchAtLoginOnce()
         showOnboardingUnlessFinished()
         // Lets a script open the panel without the hotkey.
         if CommandLine.arguments.contains("--show") {
@@ -79,6 +81,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             panelController.toggle()
         }
         hotKeySettings.registrationFailed = hotKey == nil
+    }
+
+    /// Launch is meant to be always available, so "Open at login" starts out on.
+    /// Done once: after that the Settings toggle is the only thing that decides,
+    /// so a user who switches it off isn't overruled on the next launch.
+    private func enableLaunchAtLoginOnce() {
+        let key = "didApplyDefaultLaunchAtLogin"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        guard SMAppService.mainApp.status == .notRegistered else { return }
+        try? SMAppService.mainApp.register()
     }
 
     /// A menu-bar app with no window looks broken on first launch, so walk
