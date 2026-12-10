@@ -39,6 +39,7 @@ extension IconTint {
     var color: Color {
         switch self {
         case .red: Color(red: 0.93, green: 0.23, blue: 0.22)
+        case .orange: Color(red: 0.97, green: 0.58, blue: 0.12)
         }
     }
 }

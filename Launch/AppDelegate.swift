@@ -36,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // A switched-off feature leaves the router at once, and its engine
         // isn't started at all (see FileSearchHost).
         let features = self.features
-        let providers: [any SearchProvider] = [AppProvider(index: AppIndex()), FileProvider(engine: host), ProcessProvider()]
+        let providers: [any SearchProvider] = [AppProvider(index: AppIndex()), FileProvider(engine: host), ProcessProvider(), CalculatorProvider()]
         let router = QueryRouter { providers.filter { features.isEnabled(providerID: $0.id) } }
         panelController = PanelController(model: LauncherViewModel(router: router))
         super.init()

@@ -3,6 +3,7 @@ import Foundation
 /// Background colour of an icon tile. The UI maps it to a real colour.
 enum IconTint: Equatable {
     case red
+    case orange
 }
 
 /// One row in the launcher. Providers build these; the UI only renders them

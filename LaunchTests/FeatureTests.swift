@@ -147,3 +147,18 @@ struct FileSearchHostTests {
         #expect(engine.saves == 1)
     }
 }
+
+struct CalculatorProviderTests {
+    private let provider = CalculatorProvider()
+
+    @Test func doesMathAndConversions() {
+        #expect(provider.answer(for: "12 * 7") == "84")
+        #expect(provider.answer(for: "10 l in dl") == "100 dL")
+    }
+
+    @Test func ignoresPlainSearches() {
+        #expect(provider.answer(for: "safari") == nil)
+        #expect(provider.answer(for: "42") == nil)
+        #expect(provider.answer(for: "") == nil)
+    }
+}

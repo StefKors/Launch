@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		000000000000000300000002 /* SoulverCore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000320000001 /* SoulverCore */; };
 		000000000000000300000001 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000320000000 /* Sparkle */; };
 /* End PBXBuildFile section */
 
@@ -43,6 +44,7 @@
 			isa = PBXFrameworksBuildPhase;
 			files = (
 				000000000000000300000001 /* Sparkle in Frameworks */,
+				000000000000000300000002 /* SoulverCore in Frameworks */,
 			);
 		};
 		000000000000000230000000 /* Frameworks */ = {
@@ -91,6 +93,7 @@
 			name = Launch;
 			packageProductDependencies = (
 				000000000000000320000000 /* Sparkle */,
+				000000000000000320000001 /* SoulverCore */,
 			);
 			productName = Launch;
 			productReference = 000000000000000000000120 /* Launch.app */;
@@ -147,6 +150,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				000000000000000310000000 /* XCRemoteSwiftPackageReference "Sparkle" */,
+				000000000000000310000001 /* XCRemoteSwiftPackageReference "SoulverCore" */,
 			);
 			preferredProjectObjectVersion = 90;
 			productRefGroup = 000000000000000000000020 /* Products */;
@@ -502,6 +506,14 @@
 				minimumVersion = 2.10.0;
 			};
 		};
+		000000000000000310000001 /* XCRemoteSwiftPackageReference "SoulverCore" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/soulverteam/SoulverCore";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.5.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -509,6 +521,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 000000000000000310000000 /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
+		};
+		000000000000000320000001 /* SoulverCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000310000001 /* XCRemoteSwiftPackageReference "SoulverCore" */;
+			productName = SoulverCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
