@@ -230,9 +230,11 @@ TEAM_ID="$(project_setting DEVELOPMENT_TEAM)"
 IDENTITY=""
 NOTARY_TOOL=""
 if [[ "$SIGNING" == developer-id ]]; then
-    IDENTITY="$(security find-identity -v -p codesigning | grep -o '"Developer ID Application:[^"]*"' | head -1 | tr -d '"' || true)"
+    # The certificate of the project's team: with several Developer ID
+    # certificates in the keychain, the first one is not necessarily ours.
+    IDENTITY="$(security find-identity -v -p codesigning | grep -o "\"Developer ID Application:[^\"]*(${TEAM_ID})\"" | head -1 | tr -d '"' || true)"
     if [[ -z "$IDENTITY" ]]; then
-        die "no 'Developer ID Application' certificate in your keychain.
+        die "no 'Developer ID Application' certificate for team ${TEAM_ID:-?} in your keychain.
     Create one: Xcode > Settings > Apple Accounts > Manage Certificates > + > Developer ID Application.
     (A build signed with an Apple Development certificate only opens on this Mac: use --signing development.)"
     fi
