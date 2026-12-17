@@ -46,6 +46,8 @@ The index lives in `~/Library/Application Support/Launch/FSearch`, apart from an
 
 `Rust/src/lib.rs` decides what the engine never opens (`NEVER_INDEXED`): `~/Pictures`, `~/Movies`, `~/Music` and `~/Library`, plus a few guarded system folders. macOS asks for permission every time an app opens the media folders, and Full Disk Access doesn't cover it. The index remembers the skip list that built it and is rebuilt (seconds) when the list changes.
 
+Rewriting the index (the first run, or after many changes) briefly takes about 500 MB. Two settings give it back afterwards, both copied from fsearch's own daemon: its allocator, installed in `Rust/src/lib.rs`, and `MallocSpaceEfficient` under `LSEnvironment` in `Config/Info.plist`. macOS applies the second only when the app is opened normally, not when it's run from Xcode, so measure memory on an app opened from Finder.
+
 ## Updates (Sparkle)
 
 Installed copies read `https://github.com/StefKors/Launch/releases/latest/download/appcast.xml`, the `appcast.xml` attached to the latest release. Each update's zip is signed with an EdDSA key. The public half is `SUPublicEDKey` in `Config/Info.plist`; the private half is in your login keychain.

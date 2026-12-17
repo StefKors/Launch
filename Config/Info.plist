@@ -14,5 +14,14 @@
 	<!-- Calendar access for the menu bar's list of today's and tomorrow's events. -->
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Launch shows today’s and tomorrow’s events in the menu bar and its menu. Events stay on your Mac.</string>
+	<!-- Makes macOS's malloc hand freed small blocks back. Otherwise rewriting
+	     the file index leaves about 100 MB behind until Launch restarts. Only
+	     read at launch, so it has to be set here (fsearch's own daemon
+	     restarts itself to set it). -->
+	<key>LSEnvironment</key>
+	<dict>
+		<key>MallocSpaceEfficient</key>
+		<string>1</string>
+	</dict>
 </dict>
 </plist>

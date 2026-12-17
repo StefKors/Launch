@@ -13,6 +13,14 @@ use std::path::PathBuf;
 use std::ptr::null_mut;
 use std::time::{Duration, Instant};
 
+/// fsearch's own allocator, which its daemon also installs (a library can't do
+/// it for its host). macOS's malloc keeps freed large blocks mapped and dirty,
+/// so without this the app kept over 700 MB of scratch space after rewriting the
+/// index. `MallocSpaceEfficient` in Config/Info.plist does the same for small
+/// blocks. Only Rust allocations go through it, not Swift's.
+#[global_allocator]
+static GLOBAL: fsearch::alloc::Alloc = fsearch::alloc::Alloc;
+
 /// Opaque to C; the header declares it as `lf_engine`.
 pub struct LfEngine {
     engine: Engine,
