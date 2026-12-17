@@ -36,20 +36,27 @@ struct CalendarAgendaTests {
             event("Holiday", from: 0, to: 24, allDay: true),
         ]
 
-        #expect(CalendarAgenda.featuredEvent(in: events, now: at(9.5))?.title == "Standup")
+        #expect(CalendarAgenda.featuredEvent(in: events, now: at(9.5), leadTime: 3600)?.title == "Standup")
     }
 
     @Test func anEventInProgressIsFeaturedUntilItEnds() {
         let events = [event("Now", from: 9, to: 11), event("Next", from: 12, to: 13)]
 
-        #expect(CalendarAgenda.featuredEvent(in: events, now: at(10))?.title == "Now")
-        #expect(CalendarAgenda.featuredEvent(in: events, now: at(11))?.title == "Next")
+        #expect(CalendarAgenda.featuredEvent(in: events, now: at(10), leadTime: 3600)?.title == "Now")
+        #expect(CalendarAgenda.featuredEvent(in: events, now: at(11), leadTime: 3600)?.title == "Next")
+    }
+
+    @Test func anUpcomingEventIsFeaturedOnlyWithinTheLeadTime() {
+        let events = [event("Standup", from: 10, to: 10.25)]
+
+        #expect(CalendarAgenda.featuredEvent(in: events, now: at(9.5) - 1, leadTime: 1800) == nil)
+        #expect(CalendarAgenda.featuredEvent(in: events, now: at(9.5), leadTime: 1800)?.title == "Standup")
     }
 
     @Test func noFeaturedEventWhenTheDayIsOver() {
         let events = [event("Done", from: 8, to: 9), event("Holiday", from: 0, to: 24, allDay: true)]
 
-        #expect(CalendarAgenda.featuredEvent(in: events, now: at(20)) == nil)
+        #expect(CalendarAgenda.featuredEvent(in: events, now: at(20), leadTime: 3600) == nil)
     }
 
     @Test func menuBarTitleCountsDownWhileAnEventRuns() {

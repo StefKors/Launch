@@ -10,7 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let updater: Updater
     let calendar = CalendarStore()
     private var menuBar: MenuBarController?
-    private(set) lazy var settingsWindow = SettingsWindowController(hotKey: hotKeySettings, features: features, updater: updater, fileSearch: fileSearch)
+    private(set) lazy var settingsWindow = SettingsWindowController(hotKey: hotKeySettings, features: features, updater: updater, fileSearch: fileSearch, calendar: calendar)
     private(set) lazy var onboardingWindow = OnboardingWindowController(hotKey: hotKeySettings, features: features, fileSearch: fileSearch) { [weak self] in
         self?.panelController.show()
     }

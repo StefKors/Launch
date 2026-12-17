@@ -19,7 +19,7 @@ A Spotlight-style launcher for macOS. Press ⌘Space, type, press Return.
 - Opens apps from a few letters or their initials, and learns which ones you use most
 - Searches files and folders across your whole Mac, powered by [fsearch](https://github.com/noahdunnagan/fsearch)
 - Quits or force-quits any of your running processes with `kill`
-- Shows today's and tomorrow's Calendar events in the menu bar, with the next one as text beside the icon
+- Shows today's and tomorrow's Calendar events in the menu bar, with the current or next one as text beside the icon (the next one from 30 minutes before it starts, adjustable in Settings)
 - Updates itself, and has no analytics
 - Native macOS look with Liquid Glass
 

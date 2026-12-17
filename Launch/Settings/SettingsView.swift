@@ -5,6 +5,7 @@ struct SettingsView: View {
     let features: FeatureSettings
     let updater: Updater
     let fileSearch: (any FileSearching)?
+    let calendar: CalendarStore
 
     @State private var indexStatus: FileSearchStatus?
 
@@ -24,6 +25,8 @@ struct SettingsView: View {
             if features.isEnabled(.fileSearch), fileSearch != nil {
                 FileSearchSection(status: indexStatus)
             }
+
+            CalendarSection(calendar: calendar)
 
             Section("General") {
                 LaunchAtLoginToggle()

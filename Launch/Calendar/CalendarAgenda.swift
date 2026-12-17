@@ -28,6 +28,10 @@ nonisolated enum CalendarAgenda {
     /// Longest title shown in the menu bar, before it is cut with “…”.
     static let maxMenuBarTitleLength = 24
 
+    /// How many minutes before its start an event can appear in the menu bar.
+    static let leadTimeChoices = [5, 10, 15, 30, 60, 120]
+    static let defaultLeadTimeMinutes = 30
+
     /// Events that overlap `day`, all-day events first, then by start time.
     static func events(overlapping day: DateInterval, in events: [CalendarEvent]) -> [CalendarEvent] {
         events
@@ -40,14 +44,14 @@ nonisolated enum CalendarAgenda {
 
     /// The event the menu bar features: the timed event in progress (the one
     /// that started last, if several are), else the next timed event that
-    /// hasn't started. All-day events are never featured.
-    static func featuredEvent(in events: [CalendarEvent], now: Date) -> CalendarEvent? {
+    /// starts within `leadTime`. All-day events are never featured.
+    static func featuredEvent(in events: [CalendarEvent], now: Date, leadTime: TimeInterval) -> CalendarEvent? {
         let timed = events.filter { !$0.isAllDay }
         let inProgress = timed.filter { $0.start <= now && now < $0.end }
         if let current = inProgress.max(by: { $0.start < $1.start }) {
             return current
         }
-        return timed.filter { $0.start > now }.min { $0.start < $1.start }
+        return timed.filter { $0.start > now && $0.start.timeIntervalSince(now) <= leadTime }.min { $0.start < $1.start }
     }
 
     /// Dismissals whose event hasn't ended yet. The rest are no longer needed.

@@ -8,13 +8,15 @@ final class SettingsWindowController {
     private let features: FeatureSettings
     private let updater: Updater
     private let fileSearch: (any FileSearching)?
+    private let calendar: CalendarStore
     private var window: NSWindow?
 
-    init(hotKey: HotKeySettings, features: FeatureSettings, updater: Updater, fileSearch: (any FileSearching)?) {
+    init(hotKey: HotKeySettings, features: FeatureSettings, updater: Updater, fileSearch: (any FileSearching)?, calendar: CalendarStore) {
         self.hotKey = hotKey
         self.features = features
         self.updater = updater
         self.fileSearch = fileSearch
+        self.calendar = calendar
     }
 
     func show() {
@@ -25,7 +27,7 @@ final class SettingsWindowController {
     }
 
     private func makeWindow() -> NSWindow {
-        let controller = NSHostingController(rootView: SettingsView(hotKey: hotKey, features: features, updater: updater, fileSearch: fileSearch))
+        let controller = NSHostingController(rootView: SettingsView(hotKey: hotKey, features: features, updater: updater, fileSearch: fileSearch, calendar: calendar))
         let window = NSWindow(contentViewController: controller)
         window.title = "Launch Settings"
         window.styleMask = [.titled, .closable]

@@ -9,6 +9,8 @@ import Observation
 final class CalendarStore {
     private static let dismissedKey = "calendar.dismissedEvents"
 
+    private static let leadTimeKey = "calendar.menuBarLeadTimeMinutes"
+
     @ObservationIgnored private let eventStore = EKEventStore()
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var started = false
@@ -20,8 +22,14 @@ final class CalendarStore {
     /// Events the user dismissed from the menu bar, with when each one ends.
     private(set) var dismissed: [String: Date]
 
+    /// How many minutes before its start an event appears in the menu bar.
+    var leadTimeMinutes: Int {
+        didSet { defaults.set(leadTimeMinutes, forKey: Self.leadTimeKey) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        leadTimeMinutes = defaults.object(forKey: Self.leadTimeKey) as? Int ?? CalendarAgenda.defaultLeadTimeMinutes
         let saved = defaults.dictionary(forKey: Self.dismissedKey) as? [String: Double] ?? [:]
         dismissed = saved.mapValues(Date.init(timeIntervalSinceReferenceDate:))
     }
@@ -30,7 +38,7 @@ final class CalendarStore {
 
     /// The event the menu bar features, leaving out dismissed ones.
     var featured: CalendarEvent? {
-        CalendarAgenda.featuredEvent(in: today.filter { dismissed[$0.id] == nil }, now: now)
+        CalendarAgenda.featuredEvent(in: today.filter { dismissed[$0.id] == nil }, now: now, leadTime: TimeInterval(leadTimeMinutes * 60))
     }
 
     /// Menu-bar text for the featured event, nil when there is none.
