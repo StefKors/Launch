@@ -12,6 +12,7 @@ struct FileProvider: SearchProvider {
     let defaultLimit = 1
 
     let engine: any FileSearching
+    var history = PickHistory.shared
 
     private static let resultLimit = 30
     private static let minModeRowQueryLength = 2
@@ -29,7 +30,14 @@ struct FileProvider: SearchProvider {
 
         switch await engine.search(text, limit: Self.resultLimit) {
         case .hits(let hits):
-            return hits.map(item)
+            // Files opened for this text before come first; the rest keep
+            // fsearch's order. (Its own boost is only in its daemon.)
+            let picks = history.weights(for: text)
+            let ordered = hits.enumerated().sorted {
+                let (a, b) = (picks[$0.element.path, default: 0], picks[$1.element.path, default: 0])
+                return a == b ? $0.offset < $1.offset : a > b
+            }
+            return ordered.map { item(for: $0.element, query: text) }
         case .indexing(let progress):
             return [statusItem(title: "Indexing files…", subtitle: progress, symbol: "hourglass")]
         case .failed(let message):
@@ -49,7 +57,7 @@ struct FileProvider: SearchProvider {
         )
     }
 
-    private func item(for hit: FileHit) -> LauncherItem {
+    private func item(for hit: FileHit, query: String) -> LauncherItem {
         let url = hit.url
         let parent = url.deletingLastPathComponent().path
         return LauncherItem(
@@ -57,7 +65,8 @@ struct FileProvider: SearchProvider {
             title: url.lastPathComponent,
             subtitle: (parent as NSString).abbreviatingWithTildeInPath,
             icon: .file(path: hit.path),
-            primary: .init(title: "Open") {
+            primary: .init(title: "Open") { [history] in
+                history.record(hit.path, for: query)
                 NSWorkspace.shared.open(url)
                 return .done
             },

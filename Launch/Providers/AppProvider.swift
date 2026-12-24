@@ -7,6 +7,12 @@ struct AppProvider: SearchProvider {
     let defaultLimit = 10
 
     let index: AppIndex
+    var history = PickHistory.shared
+
+    /// What one unit of pick history adds to a match score. Enough that a
+    /// repeated choice beats a better name match, while a single one only
+    /// reorders matches of about the same quality.
+    private static let pickBoost = 100.0
 
     func results(for query: ParsedQuery) async -> [LauncherItem] {
         index.refreshIfStale()
@@ -14,27 +20,35 @@ struct AppProvider: SearchProvider {
         // Nothing typed, nothing shown: the panel opens as just the field.
         guard !query.text.isEmpty else { return [] }
 
-        return index.entries
-            .compactMap { entry -> (AppEntry, Double)? in
-                let best = [entry.name, entry.fileName]
-                    .compactMap { FuzzyMatcher.score(query.text, in: $0) }
-                    .max()
-                guard let best else { return nil }
-                return (entry, best + index.usageBoost(for: entry))
-            }
-            .sorted { $0.1 > $1.1 }
-            .map { item(for: $0.0) }
+        return Self.rank(index.entries, for: query.text, picks: history.weights(for: query.text), usage: index.usageBoost)
+            .map { item(for: $0, query: query.text) }
     }
 
-    private func item(for entry: AppEntry) -> LauncherItem {
+    /// Matching apps, best first: how well the name matches, plus how often
+    /// the app is launched at all, plus how often it was picked for this text.
+    static func rank(_ entries: [AppEntry], for text: String, picks: [String: Double], usage: (AppEntry) -> Double) -> [AppEntry] {
+        entries
+            .compactMap { entry -> (AppEntry, Double)? in
+                let best = [entry.name, entry.fileName]
+                    .compactMap { FuzzyMatcher.score(text, in: $0) }
+                    .max()
+                guard let best else { return nil }
+                return (entry, best + usage(entry) + picks[entry.path, default: 0] * pickBoost)
+            }
+            .sorted { $0.1 > $1.1 }
+            .map(\.0)
+    }
+
+    private func item(for entry: AppEntry, query: String) -> LauncherItem {
         let url = entry.url
         return LauncherItem(
             id: "\(id):\(entry.path)",
             title: entry.name,
             subtitle: nil,
             icon: .file(path: entry.path),
-            primary: .init(title: "Open") { [index] in
+            primary: .init(title: "Open") { [index, history] in
                 index.recordLaunch(of: entry)
+                history.record(entry.path, for: query)
                 Task { try? await NSWorkspace.shared.openApplication(at: url, configuration: .init()) }
                 return .done
             },
