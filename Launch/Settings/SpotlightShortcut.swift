@@ -4,6 +4,10 @@ import AppKit
 /// is number 64 and wins over an app that registers the same keys.
 enum SpotlightShortcut {
     static var isEnabled: Bool {
+        #if DEBUG
+        // A screenshot looks the same on every Mac.
+        if ScreenshotState.isActive { return false }
+        #endif
         // Read through CFPreferences after a sync: a cached UserDefaults
         // would miss the change when the user flips the switch while we watch.
         let domain = "com.apple.symbolichotkeys" as CFString

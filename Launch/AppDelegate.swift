@@ -22,7 +22,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// the exported app before notarizing. Like the test host it touches nothing:
     /// no indexing, no shortcut, no update check, no windows.
     private let isSmokeTest = CommandLine.arguments.contains("--smoke-test")
-    private var isHeadless: Bool { isTestHost || isSmokeTest }
+    #if DEBUG
+    /// Showing one screenshot state (see Debug/ScreenshotState.swift), which touches nothing either.
+    private let isScreenshot = ScreenshotState.isActive
+    #else
+    private let isScreenshot = false
+    #endif
+    private var isHeadless: Bool { isTestHost || isSmokeTest || isScreenshot }
     private var hotKey: GlobalHotKey?
 
     override init() {
@@ -31,7 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let indexDirectory = URL.applicationSupportDirectory.appending(path: "Launch/FSearch", directoryHint: .isDirectory)
         let host = FileSearchHost { FSearchEngine(directory: indexDirectory) }
         fileSearch = host
-        updater = Updater(startingUpdater: !(isTestHost || isSmokeTest))
+        updater = Updater(startingUpdater: !(isTestHost || isSmokeTest || isScreenshot))
 
         // A switched-off feature leaves the router at once, and its engine
         // isn't started at all (see FileSearchHost).
@@ -44,7 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         features.onChange = { feature, enabled in
             if feature == .fileSearch && enabled { host.start() }
         }
-        if !(isTestHost || isSmokeTest) && features.isEnabled(.fileSearch) { host.start() }
+        if !(isTestHost || isSmokeTest || isScreenshot) && features.isEnabled(.fileSearch) { host.start() }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -54,6 +60,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         guard !isTestHost else { return }
+        #if DEBUG
+        if let state = ScreenshotState.current { return state.present() }
+        #endif
         hotKeySettings.onChange = { [weak self] in self?.registerHotKey() }
         registerHotKey()
         calendar.start()

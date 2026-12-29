@@ -11,4 +11,11 @@ final class IconCache {
         cache.setObject(icon, forKey: path as NSString)
         return icon
     }
+
+    #if DEBUG
+    /// For screenshots, whose files don't exist.
+    func store(_ icon: NSImage, forFile path: String) {
+        cache.setObject(icon, forKey: path as NSString)
+    }
+    #endif
 }

@@ -6,7 +6,19 @@
 #### Supported Platforms
 <img src="https://stefkors.com/api/platform/index.svg?os=macos" />
 
-<img src="screenshots/launcher.png">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/composed/mac/dark/01-apps.jpg">
+  <source media="(prefers-color-scheme: light)" srcset="screenshots/composed/mac/light/01-apps.jpg">
+  <img alt="Launch showing apps for a few typed letters" src="screenshots/launcher.png">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/elements/dark/launcher-files.png">
+  <source media="(prefers-color-scheme: light)" srcset="screenshots/elements/light/launcher-files.png">
+  <img alt="File search in Launch" src="screenshots/elements/light/launcher-files.png">
+</picture>
+
+The images come from a script; see [scripts/screenshots](scripts/screenshots/README.md).
 
 A Spotlight-style launcher for macOS. Press ⌘Space, type, press Return.
 

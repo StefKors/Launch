@@ -107,14 +107,14 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             let row = NSMenuItem(title: event.title, action: #selector(openEvent(_:)), keyEquivalent: "")
             row.target = self
             row.representedObject = event
-            row.attributedTitle = rowTitle(for: event)
+            row.attributedTitle = Self.rowTitle(for: event)
             menu.addItem(row)
         }
     }
 
     /// “9:30 AM – 10:00 AM  ●  Standup”: the times in secondary colour, then a
     /// dot in the calendar's colour, then the title.
-    private func rowTitle(for event: CalendarEvent) -> NSAttributedString {
+    static func rowTitle(for event: CalendarEvent) -> NSAttributedString {
         let font = NSFont.menuFont(ofSize: 0)
         let secondary: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.secondaryLabelColor]
         let row = NSMutableAttributedString(string: CalendarAgenda.timeText(for: event) + "  ", attributes: secondary)
@@ -129,7 +129,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         return row
     }
 
-    private func nsColor(_ color: EventColor?) -> NSColor {
+    private static func nsColor(_ color: EventColor?) -> NSColor {
         guard let color else { return .secondaryLabelColor }
         return NSColor(srgbRed: color.red, green: color.green, blue: color.blue, alpha: 1)
     }

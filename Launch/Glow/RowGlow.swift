@@ -124,7 +124,11 @@ private struct RowGlowLayers: View {
             // The waves run on the clock, not on when the glow appeared, so they
             // carry on unbroken however often it is moved or shown again.
             // Reduce Motion holds them at one still frame.
+            #if DEBUG
+            let time = ScreenshotState.isActive ? 23 : reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
+            #else
             let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
+            #endif
             let breath = RowGlowBreath(at: time, slowdown: period / RowGlowSpec.referencePeriod)
             let colors = palette.colors(at: timeline.date)
             GeometryReader { proxy in
